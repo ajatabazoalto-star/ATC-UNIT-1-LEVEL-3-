@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ICAO Level 3 · Unit 1 — Introduction to Air Communications</title>
+<style>
+  :root{
+    --forest:#4a5d23; --forest-dark:#2f3d14; --terracotta:#c1502e; --terracotta-dark:#8a3719;
+    --cream:#f5f1e8; --cream-dark:#e8dfc9; --gold:#d4a574; --gold-dark:#a67c4a;
+    --green-ok:#2d6a4f; --red-bad:#9d2b1f; --ink:#2b2b2b; --muted:#7a7566;
+    --card:#fdfcf8; --shadow:0 8px 24px rgba(74,93,35,0.15);
+    --radius:16px;
+    font-family:'Segoe UI',system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:var(--cream);color:var(--ink);}
+  body{min-height:100vh;}
+  header.topbar{background:linear-gradient(135deg,var(--forest-dark) 0%, var(--forest) 100%);color:#fff;padding:16px 18px 12px;position:sticky;top:0;z-index:50;box-shadow:0 4px 18px rgba(0,0,0,.3);}
+  .topbar-inner{max-width:1150px;margin:0 auto;}
+  .badge{display:inline-block;background:var(--terracotta);color:#fff;font-size:11px;font-weight:700;letter-spacing:1px;padding:5px 12px;border-radius:20px;text-transform:uppercase;margin-bottom:8px;}
+  header.topbar h1{margin:0 0 4px;font-size:clamp(18px,3.6vw,26px);}
+  header.topbar p{margin:0 0 12px;color:#d4c9a8;font-size:13px;}
+  nav.phasenav{display:flex;gap:5px;flex-wrap:wrap;}
+  nav.phasenav button{flex:1 1 90px;background:rgba(255,255,255,0.08);border:1px solid rgba(212,165,116,0.3);color:#e8dfc9;padding:7px 5px;border-radius:10px;font-size:10px;font-weight:600;cursor:pointer;transition:.2s;text-align:center;}
+  nav.phasenav button .num{display:block;font-size:9px;font-weight:800;color:var(--gold);letter-spacing:1px;margin-bottom:2px;}
+  nav.phasenav button.active{background:var(--terracotta);border-color:var(--terracotta);color:#fff;}
+  nav.phasenav button:hover:not(.active){background:rgba(212,165,116,0.2);}
+  .progress-outer{height:6px;background:rgba(212,165,116,0.25);border-radius:6px;margin-top:10px;overflow:hidden;}
+  .progress-inner{height:100%;width:0%;background:linear-gradient(90deg,var(--gold),var(--terracotta));transition:width .4s ease;}
+  main{max-width:1150px;margin:0 auto;padding:26px 18px 70px;}
+  .phase{display:none;animation:fadeIn .4s ease;}
+  .phase.active{display:block;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+  .phase-title{display:flex;align-items:center;gap:10px;margin-bottom:6px;}
+  .phase-title .bar{width:5px;height:26px;background:var(--terracotta);border-radius:3px;}
+  .phase-title h2{margin:0;font-size:clamp(19px,3.2vw,25px);color:var(--forest-dark);}
+  .phase-sub{color:var(--muted);margin:0 0 22px;font-size:14.5px;max-width:760px;}
+  .word-dots{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:20px;max-height:180px;overflow-y:auto;padding:4px;}
+  .word-dot{width:30px;height:30px;border-radius:50%;background:var(--cream-dark);color:var(--muted);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;cursor:pointer;border:2px solid transparent;flex-shrink:0;}
+  .word-dot.active{background:var(--terracotta);color:#fff;border-color:var(--terracotta);}
+  .word-dot.done{background:var(--green-ok);color:#fff;}
+  .word-dot.failed{background:var(--red-bad);color:#fff;}
+  .stepper-card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:26px 22px;display:flex;flex-direction:column;align-items:center;text-align:center;max-width:680px;margin:0 auto;border:1px solid var(--cream-dark);}
+  .step-tags{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;justify-content:center;}
+  .step-tag{padding:5px 12px;border-radius:20px;font-size:11px;font-weight:800;letter-spacing:.5px;background:var(--cream);color:var(--muted);}
+  .step-tag.on{background:var(--forest);color:#fff;}
+  .stepper-image{width:220px;height:220px;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#f0ebe0,#e8dfc9);border-radius:20px;margin-bottom:14px;overflow:hidden;box-shadow:0 4px 12px rgba(74,93,35,0.12);border:1px solid var(--cream-dark);}
+  .stepper-image svg{width:100%;height:100%;}
+  .stepper-text{font-size:clamp(16px,3vw,24px);font-weight:800;color:var(--forest-dark);margin-bottom:4px;min-height:34px;}
+  .stepper-spanish{font-size:13px;color:var(--terracotta-dark);font-weight:700;margin-bottom:4px;}
+  .stepper-hint{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:14px;}
+  .stepper-controls{display:flex;gap:10px;align-items:center;margin-top:8px;flex-wrap:wrap;justify-content:center;}
+  .nav-btn{background:var(--forest);color:#fff;border:none;padding:10px 18px;border-radius:10px;font-weight:700;cursor:pointer;font-size:13px;transition:.15s;}
+  .nav-btn:hover{background:var(--terracotta);}
+  .nav-btn.ghost{background:var(--cream);color:var(--forest-dark);}
+  .nav-btn.ghost:hover{background:var(--cream-dark);}
+  .nav-btn:disabled{opacity:.35;cursor:not-allowed;}
+  .speak-btn{background:var(--terracotta);border:none;color:#fff;width:42px;height:42px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-size:17px;flex-shrink:0;transition:.15s;}
+  .speak-btn:hover{background:var(--forest);}
+  .speak-btn.big{width:56px;height:56px;font-size:24px;}
+  .mic-btn{width:56px;height:56px;border-radius:50%;background:var(--terracotta);color:#fff;border:none;font-size:24px;cursor:pointer;box-shadow:0 6px 18px rgba(193,80,46,.35);transition:.15s;}
+  .mic-btn:hover{transform:scale(1.06);}
+  .mic-btn.listening{animation:pulseMic 1s infinite;background:var(--terracotta-dark);}
+  .mic-btn.small{width:44px;height:44px;font-size:18px;box-shadow:0 4px 12px rgba(193,80,46,.3);}
+  @keyframes pulseMic{0%{box-shadow:0 0 0 0 rgba(193,80,46,.6);}70%{box-shadow:0 0 0 20px rgba(193,80,46,0);}100%{box-shadow:0 0 0 0 rgba(193,80,46,0);}}
+  .sp-transcript{min-height:22px;font-size:13px;color:var(--muted);font-style:italic;margin:8px 0;}
+  .sp-feedback{font-weight:800;font-size:14px;min-height:22px;}
+  .sp-feedback.ok{color:var(--green-ok);}
+  .sp-feedback.bad{color:var(--red-bad);}
+  .listen-click-panel{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:26px 20px;text-align:center;max-width:1000px;margin:0 auto;border:1px solid var(--cream-dark);}
+  .lc-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px;}
+  .lc-round{font-size:13px;font-weight:800;color:var(--muted);letter-spacing:.5px;}
+  .lc-score-box{display:flex;gap:14px;align-items:center;background:var(--cream);padding:8px 16px;border-radius:20px;font-size:13px;}
+  .lc-score-box span{font-weight:800;}
+  .lc-score-box .good{color:var(--green-ok);}
+  .lc-score-box .bad{color:var(--red-bad);}
+  .lc-big-speak{width:86px;height:86px;border-radius:50%;background:var(--forest);color:#fff;border:none;font-size:34px;cursor:pointer;box-shadow:0 8px 22px rgba(74,93,35,.35);transition:.15s;margin:8px 0 12px;}
+  .lc-big-speak:hover{transform:scale(1.08);background:var(--terracotta);}
+  .lc-big-speak.pulsing{animation:pulse 1s infinite;}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(193,80,46,.5);}70%{box-shadow:0 0 0 18px rgba(193,80,46,0);}100%{box-shadow:0 0 0 0 rgba(193,80,46,0);}}
+  .lc-instruction{font-size:15px;color:var(--forest-dark);font-weight:700;margin-bottom:6px;}
+  .lc-subinstruction{font-size:12.5px;color:var(--muted);font-weight:600;margin-bottom:18px;}
+  .lc-images{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:8px;}
+  .lc-img-card{background:#faf7f0;border:3px solid var(--cream-dark);border-radius:14px;padding:5px;cursor:pointer;transition:.15s;aspect-ratio:1;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;}
+  .lc-img-card svg{width:100%;height:100%;}
+  .lc-img-card:hover{border-color:var(--terracotta);transform:scale(1.03);}
+  .lc-img-card.correct{border-color:var(--green-ok);background:#e8f5ee;animation:pop .4s ease;box-shadow:0 0 0 4px rgba(45,106,79,.25);}
+  .lc-img-card.wrong{border-color:var(--red-bad);background:#f8e5e0;animation:shake .4s ease;}
+  @keyframes pop{0%{transform:scale(1);}50%{transform:scale(1.08);}100%{transform:scale(1);}}
+  @keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-8px);}75%{transform:translateX(8px);}}
+  .lc-feedback{margin-top:16px;font-weight:800;font-size:15px;min-height:26px;}
+  .lc-feedback.ok{color:var(--green-ok);}
+  .lc-feedback.bad{color:var(--red-bad);}
+  .lc-complete{text-align:center;padding:26px 18px;}
+  .lc-complete h3{font-size:22px;margin:0 0 10px;}
+  .lc-complete .score-big{font-size:48px;font-weight:900;color:var(--terracotta);margin:8px 0;}
+  .lc-complete .score-sub{color:var(--muted);font-size:13px;margin-bottom:18px;}
+  .lc-complete.pass h3{color:var(--green-ok);}
+  .lc-complete.fail h3{color:var(--red-bad);}
+  .fb-progress{height:10px;background:var(--cream-dark);border-radius:8px;overflow:hidden;margin-bottom:20px;}
+  .fb-progress-inner{height:100%;width:0%;background:linear-gradient(90deg,var(--gold),var(--green-ok));transition:.4s;}
+  .fb-card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px;max-width:780px;margin:0 auto;border:1px solid var(--cream-dark);}
+  .fb-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:6px;}
+  .fb-num{font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.5px;}
+  .fb-score{font-size:13px;font-weight:800;color:var(--green-ok);}
+  .fb-sentence{font-size:16px;font-weight:700;color:var(--ink);line-height:1.5;margin-bottom:16px;}
+  .fb-sentence .gap{display:inline-block;min-width:100px;border-bottom:3px solid var(--gold);text-align:center;color:var(--gold-dark);}
+  .fb-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px;}
+  .fb-choice{background:#faf7f0;border:2px solid var(--cream-dark);border-radius:12px;padding:11px;font-weight:700;font-size:13px;cursor:pointer;text-align:center;transition:.15s;}
+  .fb-choice:hover{border-color:var(--terracotta);}
+  .fb-choice.correct{background:#e8f5ee;border-color:var(--green-ok);color:#1c5a3a;animation:pop .3s ease;}
+  .fb-choice.wrong{background:#f8e5e0;border-color:var(--red-bad);color:#8a2318;animation:shake .3s ease;}
+  .fb-feedback{margin-top:14px;font-weight:700;font-size:14px;min-height:20px;}
+  .fb-feedback.ok{color:var(--green-ok);}
+  .fb-feedback.bad{color:var(--red-bad);}
+  .match-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0;}
+  .match-item{background:#faf7f0;border:2px solid var(--cream-dark);border-radius:12px;padding:12px;cursor:pointer;transition:.15s;font-weight:600;font-size:13px;text-align:center;min-height:48px;display:flex;align-items:center;justify-content:center;line-height:1.35;}
+  .match-item:hover{border-color:var(--terracotta);}
+  .match-item.selected{background:var(--terracotta);color:#fff;border-color:var(--terracotta);}
+  .match-item.matched{background:#e8f5ee;border-color:var(--green-ok);color:#1c5a3a;cursor:default;}
+  .match-item.wrong-match{background:#f8e5e0;border-color:var(--red-bad);color:#8a2318;animation:shake .3s ease;}
+  .match-item.def-item{font-size:11.5px;font-weight:500;text-align:left;justify-content:flex-start;}
+  .listen-panel{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px 20px;text-align:center;max-width:820px;margin:0 auto;border:1px solid var(--cream-dark);}
+  .listen-count{color:var(--muted);font-size:13px;margin-bottom:6px;font-weight:600;}
+  .context-card{background:var(--cream);border-left:4px solid var(--terracotta);border-radius:8px;padding:10px 14px;margin-bottom:14px;text-align:left;font-size:12.5px;color:var(--forest-dark);font-weight:600;}
+  .context-card strong{color:var(--terracotta-dark);display:block;margin-bottom:3px;font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;}
+  .big-speak{width:86px;height:86px;border-radius:50%;background:var(--forest);color:#fff;border:none;font-size:34px;cursor:pointer;box-shadow:0 6px 18px rgba(74,93,35,.35);transition:.15s;margin:6px 0 14px;}
+  .big-speak:hover{transform:scale(1.06);background:var(--terracotta);}
+  .big-speak.pulsing{animation:pulse 1s infinite;}
+  .listen-question{background:var(--cream);border-radius:12px;padding:14px 18px;margin:0 auto 14px;max-width:620px;font-size:15px;font-weight:800;color:var(--forest-dark);text-align:center;line-height:1.4;}
+  .listen-question .q-tag{display:block;font-size:10px;color:var(--terracotta-dark);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;font-weight:800;}
+  .listen-options{display:grid;grid-template-columns:1fr;gap:9px;margin-top:6px;}
+  .listen-opt{background:#faf7f0;border:2px solid var(--cream-dark);border-radius:12px;padding:12px 16px;cursor:pointer;transition:.15s;display:flex;align-items:center;gap:11px;font-weight:600;font-size:13.5px;text-align:left;line-height:1.4;}
+  .listen-opt:hover{border-color:var(--terracotta);background:#f5ede0;}
+  .listen-opt .lo-letter{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;background:var(--forest);color:#fff;border-radius:50%;font-weight:800;font-size:12px;flex-shrink:0;}
+  .listen-opt.correct{background:#e8f5ee;border-color:var(--green-ok);animation:pop .3s ease;}
+  .listen-opt.correct .lo-letter{background:var(--green-ok);}
+  .listen-opt.wrong{background:#f8e5e0;border-color:var(--red-bad);animation:shake .3s ease;}
+  .listen-opt.wrong .lo-letter{background:var(--red-bad);}
+  .listen-footer{margin-top:18px;display:flex;justify-content:center;gap:12px;flex-wrap:wrap;}
+  .score-pill{display:inline-flex;gap:8px;align-items:center;background:var(--cream);padding:7px 16px;border-radius:20px;font-weight:700;font-size:12.5px;color:var(--forest-dark);}
+  .sp-wrap{max-width:780px;margin:0 auto;}
+  .sp-card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px;text-align:center;border:1px solid var(--cream-dark);}
+  .sp-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;}
+  .sp-num{font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.5px;}
+  .sp-score{font-size:13px;font-weight:800;color:var(--green-ok);}
+  .sp-target{font-size:clamp(15px,2.5vw,20px);font-weight:800;color:var(--forest-dark);margin:12px 0 6px;line-height:1.5;}
+  .sp-hint{color:var(--muted);font-size:12.5px;margin-bottom:14px;}
+  .sp-controls{display:flex;justify-content:center;gap:12px;align-items:center;margin-bottom:10px;flex-wrap:wrap;}
+  .sp-next{margin-top:14px;background:var(--forest);color:#fff;border:none;padding:10px 20px;border-radius:10px;font-weight:700;cursor:pointer;display:none;}
+  .sp-next.show{display:inline-block;}
+  .sp-unsupported{background:#fff6e6;color:#8a6300;border-radius:12px;padding:12px;font-size:12.5px;font-weight:600;margin-top:10px;}
+  .read-panel{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:26px 22px;max-width:820px;margin:0 auto;border:1px solid var(--cream-dark);}
+  .read-passage{background:var(--cream);border-left:5px solid var(--terracotta);border-radius:10px;padding:18px 20px;margin-bottom:22px;font-size:14.5px;line-height:1.65;color:var(--ink);}
+  .read-q{margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid var(--cream-dark);}
+  .read-q:last-of-type{border-bottom:none;}
+  .read-q-text{font-weight:800;font-size:14.5px;color:var(--forest-dark);margin-bottom:11px;line-height:1.4;}
+  .read-opts{display:grid;gap:7px;}
+  .read-opt{background:#faf7f0;border:2px solid var(--cream-dark);border-radius:10px;padding:10px 13px;cursor:pointer;font-size:13px;font-weight:600;transition:.15s;}
+  .read-opt:hover{border-color:var(--terracotta);background:#f5ede0;}
+  .read-opt.correct{background:#e8f5ee;border-color:var(--green-ok);color:#1c5a3a;}
+  .read-opt.wrong{background:#f8e5e0;border-color:var(--red-bad);color:#8a2318;animation:shake .3s ease;}
+  .read-opt.disabled{pointer-events:none;opacity:0.85;}
+  .read-score-bar{background:var(--cream);padding:11px 16px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:13.5px;color:var(--forest-dark);margin-bottom:18px;flex-wrap:wrap;gap:8px;}
+  .read-score-bar .good{color:var(--green-ok);}
+  .read-score-bar .bad{color:var(--red-bad);}
+  .grammar-panel{max-width:780px;margin:0 auto;}
+  .gr-card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px;border:1px solid var(--cream-dark);margin-bottom:14px;}
+  .gr-q{font-size:15px;font-weight:700;color:var(--ink);line-height:1.6;margin-bottom:14px;}
+  .gr-q .gap{display:inline-block;min-width:70px;border-bottom:3px solid var(--gold);text-align:center;color:var(--gold-dark);padding:0 4px;}
+  .gr-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;}
+  .gr-opt{background:#faf7f0;border:2px solid var(--cream-dark);border-radius:10px;padding:10px;font-weight:700;font-size:13px;cursor:pointer;text-align:center;transition:.15s;}
+  .gr-opt:hover{border-color:var(--terracotta);}
+  .gr-opt.correct{background:#e8f5ee;border-color:var(--green-ok);color:#1c5a3a;}
+  .gr-opt.wrong{background:#f8e5e0;border-color:var(--red-bad);color:#8a2318;animation:shake .3s ease;}
+  .gr-input{width:100%;padding:10px 14px;border:2px solid var(--cream-dark);border-radius:10px;font-size:14px;font-weight:600;font-family:inherit;}
+  .gr-input:focus{outline:none;border-color:var(--terracotta);}
+  .gr-check{background:var(--forest);color:#fff;border:none;padding:9px 18px;border-radius:10px;font-weight:700;cursor:pointer;font-size:13px;margin-top:10px;}
+  .gr-check:hover{background:var(--terracotta);}
+  .gr-feedback{margin-top:10px;font-weight:700;font-size:13.5px;min-height:20px;}
+  .gr-feedback.ok{color:var(--green-ok);}
+  .gr-feedback.bad{color:var(--red-bad);}
+  .write-panel{max-width:820px;margin:0 auto;}
+  .write-card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px;border:1px solid var(--cream-dark);margin-bottom:14px;}
+  .write-prompt{font-size:14.5px;font-weight:700;color:var(--forest-dark);margin-bottom:12px;line-height:1.5;}
+  .write-prompt .w-num{display:inline-block;background:var(--terracotta);color:#fff;width:22px;height:22px;border-radius:50%;text-align:center;font-size:11px;line-height:22px;margin-right:6px;}
+  .word-bank{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px;}
+  .word-chip{background:var(--cream);border:2px solid var(--cream-dark);border-radius:8px;padding:7px 12px;font-weight:700;font-size:13px;cursor:pointer;transition:.15s;user-select:none;}
+  .word-chip:hover{border-color:var(--terracotta);}
+  .word-chip.used{opacity:0.35;pointer-events:none;}
+  .answer-line{min-height:44px;background:var(--cream);border:2px dashed var(--cream-dark);border-radius:10px;padding:8px 12px;display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-bottom:10px;}
+  .answer-line .ans-chip{background:var(--forest);color:#fff;border-radius:7px;padding:5px 10px;font-weight:700;font-size:13px;cursor:pointer;}
+  .write-textarea{width:100%;min-height:90px;padding:10px 14px;border:2px solid var(--cream-dark);border-radius:10px;font-size:14px;font-family:inherit;font-weight:600;resize:vertical;}
+  .write-textarea:focus{outline:none;border-color:var(--terracotta);}
+  .write-check{background:var(--forest);color:#fff;border:none;padding:9px 18px;border-radius:10px;font-weight:700;cursor:pointer;font-size:13px;margin-top:8px;}
+  .write-check:hover{background:var(--terracotta);}
+  .write-feedback{margin-top:8px;font-weight:700;font-size:13.5px;min-height:20px;}
+  .write-feedback.ok{color:var(--green-ok);}
+  .write-feedback.bad{color:var(--red-bad);}
+  .final-wrap{max-width:750px;margin:0 auto;text-align:center;}
+  .final-card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:32px 22px;border:1px solid var(--cream-dark);}
+  .final-card h3{font-size:22px;color:var(--forest-dark);margin:0 0 4px;}
+  .final-score-big{font-size:58px;font-weight:900;color:var(--terracotta);margin-bottom:4px;}
+  .final-score-sub{color:var(--muted);font-size:13px;margin-bottom:18px;}
+  .final-breakdown{display:flex;flex-direction:column;gap:11px;text-align:left;margin-bottom:18px;}
+  .fb-row{display:flex;align-items:center;gap:12px;}
+  .fb-row .fb-label{width:150px;font-size:12.5px;font-weight:700;color:var(--ink);flex-shrink:0;}
+  .fb-row .fb-bar-outer{flex:1;height:10px;background:var(--cream-dark);border-radius:6px;overflow:hidden;}
+  .fb-row .fb-bar-inner{height:100%;background:linear-gradient(90deg,var(--gold),var(--green-ok));border-radius:6px;}
+  .fb-row .fb-val{width:52px;text-align:right;font-size:12px;font-weight:800;color:var(--muted);}
+  .final-message{background:var(--cream);border-left:5px solid var(--terracotta);border-radius:10px;padding:14px;margin:18px 0;text-align:left;font-size:13.5px;color:var(--forest-dark);font-weight:600;}
+  .final-message.pass{background:#e8f5ee;border-color:var(--green-ok);}
+  .final-message.fail{background:#f8e5e0;border-color:var(--red-bad);}
+  .restart-btn{background:var(--gold);border:none;color:var(--forest-dark);padding:12px 26px;border-radius:10px;font-weight:800;cursor:pointer;font-size:14px;margin-top:10px;}
+  footer.bottom{text-align:center;color:var(--muted);font-size:12px;padding:20px;}
+  footer.bottom span{color:var(--terracotta);font-weight:700;}
+  @media(max-width:700px){
+    .lc-images{grid-template-columns:repeat(2,1fr);}
+    .match-grid{grid-template-columns:1fr;}
+    nav.phasenav{gap:4px;}
+    nav.phasenav button{font-size:9px;padding:6px 4px;}
+    .fb-choices{grid-template-columns:1fr 1fr;}
+    .final-breakdown .fb-row{flex-wrap:wrap;}
+    .fb-row .fb-label{width:100%;}
+    .stepper-image{width:180px;height:180px;}
+    .word-dots{max-height:140px;}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <span class="badge">ICAO Level 3 · ATC English · Unit 1</span>
+    <h1>Introduction to Air Communications</h1>
+    <p>Standard phraseology · Plain English · Asking for repetition · Non-routine situations</p>
+    <nav class="phasenav" id="phaseNav">
+      <button class="phase-btn active" data-phase="1"><span class="num">SEC 1</span>Vocabulary</button>
+      <button class="phase-btn" data-phase="2"><span class="num">SEC 2</span>Match</button>
+      <button class="phase-btn" data-phase="3"><span class="num">SEC 3</span>Listen &amp; Click</button>
+      <button class="phase-btn" data-phase="4"><span class="num">SEC 4</span>Listen &amp; Answer</button>
+      <button class="phase-btn" data-phase="5"><span class="num">SEC 5</span>Fill Blank</button>
+      <button class="phase-btn" data-phase="6"><span class="num">SEC 6</span>Grammar</button>
+      <button class="phase-btn" data-phase="7"><span class="num">SEC 7</span>Writing</button>
+      <button class="phase-btn" data-phase="8"><span class="num">SEC 8</span>Reading</button>
+      <button class="phase-btn" data-phase="9"><span class="num">SEC 9</span>Speak</button>
+      <button class="phase-btn" data-phase="10"><span class="num">SEC 10</span>Final</button>
+    </nav>
+    <div class="progress-outer"><div class="progress-inner" id="topProgress"></div></div>
+  </div>
+</header>
+
+<main>
+  <section class="phase active" id="phase1">
+    <div class="phase-title"><span class="bar"></span><h2>Vocabulary — Air Communications</h2></div>
+    <p class="phase-sub">20 palabras clave del texto: comunicación radial, fraseología, repetición, niveles, rumbo, QNH, plan de vuelo, recepción, readback y situaciones no rutinarias.</p>
+    <div class="word-dots" id="wordDots"></div>
+    <div class="stepper-card">
+      <div class="step-tags">
+        <div class="step-tag" id="tag1">1 · Word</div>
+        <div class="step-tag" id="tag2">2 · Structure</div>
+        <div class="step-tag" id="tag3">3 · Sentence</div>
+      </div>
+      <div class="stepper-image" id="stepImage"></div>
+      <div class="stepper-hint" id="stepHint">STEP 1 — LEARN THE WORD</div>
+      <div class="stepper-text" id="stepText"></div>
+      <div class="stepper-spanish" id="stepSpanish"></div>
+      <div class="stepper-controls">
+        <button class="nav-btn ghost" id="prevStepBtn">← Back</button>
+        <button class="speak-btn" id="stepSpeakBtn">🔊</button>
+        <button class="mic-btn small" id="stepMicBtn">🎙️</button>
+        <button class="nav-btn" id="nextStepBtn">Next →</button>
+      </div>
+      <div class="sp-transcript" id="stepTranscript">&nbsp;</div>
+      <div class="sp-feedback" id="stepFeedback">&nbsp;</div>
+      <div style="margin-top:12px;font-size:12.5px;font-weight:600;color:var(--muted);">
+        ✅ Correct: <span id="wordCorrect">0</span> &nbsp;|&nbsp; ❌ Wrong: <span id="wordWrong">0</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="phase" id="phase2">
+    <div class="phase-title"><span class="bar"></span><h2>Match the Pair — ATC Terms ↔ Definitions</h2></div>
+    <p class="phase-sub">Match each air-communication term with its definition.</p>
+    <div class="fb-progress"><div class="fb-progress-inner" id="matchProgress"></div></div>
+    <div id="matchArea"></div>
+  </section>
+
+  <section class="phase" id="phase3">
+    <div class="phase-title"><span class="bar"></span><h2>Listen &amp; Click — ATC Situations</h2></div>
+    <p class="phase-sub">Listen and click the correct icon/term. 6 rounds. 80% required.</p>
+    <div class="listen-click-panel" id="listenClickPanel"></div>
+  </section>
+
+  <section class="phase" id="phase4">
+    <div class="phase-title"><span class="bar"></span><h2>Listen &amp; Answer — Radiotelephony</h2></div>
+    <p class="phase-sub">Listen to the exchange and choose the correct answer. 8 questions.</p>
+    <div class="listen-panel" id="listenAnswerPanel"></div>
+  </section>
+
+  <section class="phase" id="phase5">
+    <div class="phase-title"><span class="bar"></span><h2>Fill the Blank — Phraseology</h2></div>
+    <p class="phase-sub">Complete each radiotelephony sentence. 12 items.</p>
+    <div class="fb-wrap">
+      <div class="fb-progress"><div class="fb-progress-inner" id="fbProgress"></div></div>
+      <div id="fbArea"></div>
+    </div>
+  </section>
+
+  <section class="phase" id="phase6">
+    <div class="phase-title"><span class="bar"></span><h2>Grammar — Questions, Short Answers &amp; Repetition</h2></div>
+    <p class="phase-sub">Questions and short answers; asking for repetition: Say again..., Say again all before/after..., Say again ... to ...</p>
+    <div class="grammar-panel" id="grammarArea"></div>
+  </section>
+
+  <section class="phase" id="phase7">
+    <div class="phase-title"><span class="bar"></span><h2>Writing — Clear Radio Messages</h2></div>
+    <p class="phase-sub">Order words to build standard messages and write your own clear request.</p>
+    <div class="write-panel" id="writeArea"></div>
+  </section>
+
+  <section class="phase" id="phase8">
+    <div class="phase-title"><span class="bar"></span><h2>Reading — Non-Routine Event</h2></div>
+    <p class="phase-sub">Read the passage about a communication problem and answer. 80% required.</p>
+    <div class="read-panel" id="readPanel"></div>
+  </section>
+
+  <section class="phase" id="phase9">
+    <div class="phase-title"><span class="bar"></span><h2>Speaking — ATC Phrases</h2></div>
+    <p class="phase-sub">Listen and repeat each radiotelephony phrase. Speak clearly.</p>
+    <div class="sp-wrap" id="spArea"></div>
+  </section>
+
+  <section class="phase" id="phase10">
+    <div class="phase-title"><span class="bar"></span><h2>Final Note — ATC Unit 1</h2></div>
+    <p class="phase-sub">Minimum 80% to pass Unit 1.</p>
+    <div class="final-wrap" id="finalArea"></div>
+  </section>
+</main>
+
+<footer class="bottom">🛫 ICAO Level 3 · Unit 1 · <span>Introduction to Air Communications</span></footer>
+
+<script>
+// ============================================================
+// ICONS
+// ============================================================
+const makeIcon = (label, bg, glyph) => `
+<svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
+  <rect width="160" height="160" rx="18" fill="${bg}"/>
+  <circle cx="80" cy="62" r="32" fill="rgba(255,255,255,0.16)"/>
+  <text x="80" y="76" text-anchor="middle" font-size="34" fill="#fff" font-weight="800" font-family="Segoe UI, sans-serif">${glyph}</text>
+  <text x="80" y="132" text-anchor="middle" font-size="13" fill="#fff" font-weight="800" font-family="Segoe UI, sans-serif">${label}</text>
+</svg>`;
+
+const SVG_ICONS = {
+  radio: makeIcon('RADIO','#1a3a5c','📻'),
+  repeat: makeIcon('SAY AGAIN','#c1502e','↻'),
+  flightlevel: makeIcon('FLIGHT LEVEL','#4a5d23','FL'),
+  heading: makeIcon('HEADING','#2f3d14','HDG'),
+  eta: makeIcon('ETA','#8a3719','ETA'),
+  qnh: makeIcon('QNH','#1a3a5c','QNH'),
+  flightplan: makeIcon('FLIGHT PLAN','#4a5d23','FPL'),
+  stand: makeIcon('STAND','#c1502e','A12'),
+  frequency: makeIcon('FREQUENCY','#2f3d14','121.5'),
+  reception: makeIcon('RECEPTION','#8a3719','📶'),
+  readback: makeIcon('READBACK','#1a3a5c','✓'),
+  nonroutine: makeIcon('NON-ROUTINE','#c1502e','!'),
+  plain: makeIcon('PLAIN ENGLISH','#4a5d23','ABC'),
+  local: makeIcon('LOCAL LANGUAGE','#8a3719','ES'),
+  unnecessary: makeIcon('EXTRA WORDS','#c1502e','...'),
+  atco: makeIcon('ATCO','#1a3a5c','ATC'),
+  pilot: makeIcon('PILOT','#4a5d23','P'),
+  unruly: makeIcon('UNRULY','#c1502e','!'),
+  medical: makeIcon('MEDICAL','#c1502e','+'),
+  birdstrike: makeIcon('BIRD STRIKE','#8a3719','🐦'),
+  services: makeIcon('SERVICES','#4a5d23','SVC'),
+  message: makeIcon('MESSAGE','#1a3a5c','MSG'),
+  clarification: makeIcon('CLARIFY','#4a5d23','?'),
+  phraseology: makeIcon('PHRASEOLOGY','#1a3a5c','STD')
+};
+
+// ============================================================
+// DATA — 20 CORE WORDS
+// ============================================================
+const CORE_WORDS = [
+  { word:'Air communications', spanish:'comunicaciones aéreas', svg:'radio', structure:'air communications', sentence:'Air communications are vital for the safety of air travel.' },
+  { word:'Radio communication', spanish:'comunicación por radio', svg:'radio', structure:'radio communication', sentence:'Radio communication between pilots and ATC must be clear.' },
+  { word:'Standard phraseology', spanish:'fraseología estándar', svg:'phraseology', structure:'standard phraseology', sentence:'Pilots should use standard phraseology whenever possible.' },
+  { word:'Non-routine situation', spanish:'situación no rutinaria', svg:'nonroutine', structure:'a non-routine situation', sentence:'A non-routine situation may require plain English.' },
+  { word:'Plain English', spanish:'inglés sencillo', svg:'plain', structure:'plain English', sentence:'Use plain English when standard phraseology is not enough.' },
+  { word:'Repetition', spanish:'repetición', svg:'repeat', structure:'asking for repetition', sentence:'Asking for repetition helps avoid misunderstanding.' },
+  { word:'Say again', spanish:'repite / vuelve a decir', svg:'repeat', structure:'Say again.', sentence:'Say again flight level.' },
+  { word:'Flight level', spanish:'nivel de vuelo', svg:'flightlevel', structure:'flight level 100', sentence:'Express 164 is at Flight Level 100.' },
+  { word:'Heading', spanish:'rumbo', svg:'heading', structure:'heading 345', sentence:'Maintain heading 345.' },
+  { word:'ETA', spanish:'hora estimada de llegada', svg:'eta', structure:'ETA Belfast 0839', sentence:'Our ETA Belfast is 0839.' },
+  { word:'QNH', spanish:'ajuste de presión altimétrica', svg:'qnh', structure:'set the QNH', sentence:'Have you set the QNH?' },
+  { word:'Flight plan', spanish:'plan de vuelo', svg:'flightplan', structure:'the flight plan', sentence:'Do you have the flight plan?' },
+  { word:'Stand', spanish:'posición de estacionamiento', svg:'stand', structure:'stand C61', sentence:'We are on stand C61.' },
+  { word:'Frequency', spanish:'frecuencia', svg:'frequency', structure:'the correct frequency', sentence:'Is the radio on the correct frequency?' },
+  { word:'Reception', spanish:'recepción', svg:'reception', structure:'poor reception', sentence:'There may be very poor reception on the radio.' },
+  { word:'Readback', spanish:'lectura de confirmación', svg:'readback', structure:'read back the instruction', sentence:'The pilot must read back the ATC instruction.' },
+  { word:'Non-standard phraseology', spanish:'fraseología no estándar', svg:'nonroutine', structure:'non-standard phraseology', sentence:'Non-standard phraseology can cause confusion.' },
+  { word:'Local language', spanish:'idioma local', svg:'local', structure:'the local language', sentence:'Controllers may speak to local pilots in the local language.' },
+  { word:'Unnecessary English words', spanish:'palabras inglesas innecesarias', svg:'unnecessary', structure:'unnecessary English words', sentence:'Extra and unnecessary English words can cause difficulty.' },
+  { word:'ATCO', spanish:'controlador de tránsito aéreo', svg:'atco', structure:'an ATCO', sentence:'ATCOs and pilots may speak in their own language.' }
+];
+
+// ============================================================
+// MATCH — 10 PAIRS
+// ============================================================
+const MATCH_PAIRS = [
+  { word:'Standard phraseology', definition:'Approved, fixed words used in radiotelephony' },
+  { word:'Plain English', definition:'Simple everyday English used when phraseology is not enough' },
+  { word:'Non-routine situation', definition:'An unusual event not covered by standard phraseology' },
+  { word:'Say again', definition:'Phrase used to ask for repetition' },
+  { word:'Flight level', definition:'Altitude expressed in hundreds of feet' },
+  { word:'Heading', definition:'Direction the aircraft nose points' },
+  { word:'QNH', definition:'Altimeter pressure setting' },
+  { word:'Flight plan', definition:'Document with route and flight details' },
+  { word:'Readback', definition:'Repeating an ATC instruction to confirm it' },
+  { word:'Reception', definition:'Quality of the radio signal' }
+];
+
+// ============================================================
+// LISTEN & CLICK — 6 ROUNDS
+// ============================================================
+const LISTEN_CLICK_DATA = [
+  { audio:'Say again flight level.', correct:'repeat', options:['repeat','flightlevel','heading'] },
+  { audio:'Are you on stand C63 or C61?', correct:'stand', options:['stand','qnh','eta'] },
+  { audio:'Have you set the QNH?', correct:'qnh', options:['qnh','flightplan','frequency'] },
+  { audio:'The radio reception is very poor.', correct:'reception', options:['reception','readback','plain'] },
+  { audio:'We have a non-routine situation.', correct:'nonroutine', options:['nonroutine','standard','local'] },
+  { audio:'An unruly passenger is aggressive.', correct:'unruly', options:['unruly','medical','birdstrike'] }
+];
+
+// ============================================================
+// LISTEN & ANSWER — 8 QUESTIONS
+// ============================================================
+const LISTEN_ANSWER_DATA = [
+  { context:'POSITION REPORT', audio:'London Control, Express 164. Flight Level 100. Heading 345. ETA Belfast 0839.', question:'What is the ETA?', options:['Belfast 0839','London 1000','Belfast 0939','Flight Level 100'], answerIndex:0 },
+  { context:'ASKING FOR REPETITION', audio:'Say again flight level.', question:'What does the speaker want?', options:['The flight level again','A new heading','The QNH','The flight plan'], answerIndex:0 },
+  { context:'ASKING FOR REPETITION', audio:'Say again all after heading.', question:'What does the speaker want repeated?', options:['Everything after “heading”','Only the heading','Everything before “heading”','The ETA'], answerIndex:0 },
+  { context:'STAND CHECK', audio:'Are you on stand C63 or C61? — We are on stand C61.', question:'Which stand is the aircraft on?', options:['C61','C63','C16','C36'], answerIndex:0 },
+  { context:'RADIO CHECK', audio:'Is the radio on the correct frequency? — Yes, it is.', question:'What does the controller ask?', options:['If the radio is on the correct frequency','If the weather has improved','If the QNH is set','If the flight plan is ready'], answerIndex:0 },
+  { context:'NON-ROUTINE EVENT', audio:'We have a non-routine situation. An unruly passenger is aggressive.', question:'What is the problem?', options:['An unruly, aggressive passenger','A bird strike','A radio failure','A medical emergency'], answerIndex:0 },
+  { context:'ALTIMETER CHECK', audio:'Have you set the QNH? — Yes, we have.', question:'What did the controller ask?', options:['If the QNH is set','If the flight level is correct','If the stand is C61','If the ETA is 0839'], answerIndex:0 },
+  { context:'POOR RECEPTION', audio:'The reception is very poor. Say again flight plan.', question:'What is poor?', options:['The reception','The weather','The heading','The QNH'], answerIndex:0 }
+];
+
+// ============================================================
+// FILL THE BLANK — 12 ITEMS
+// ============================================================
+const FILL_BLANK_DATA = [
+  { prefix:'Say again', gap:'_____', suffix:'.', options:['flight level','stand','QNH','ETA'], answer:'flight level' },
+  { prefix:'Say again all', gap:'_____', suffix:'heading.', options:['after','before','to','from'], answer:'after' },
+  { prefix:'Say again all', gap:'_____', suffix:'heading.', options:['before','after','to','from'], answer:'before' },
+  { prefix:'Say again flight level', gap:'_____', suffix:'ETA.', options:['to','after','before','from'], answer:'to' },
+  { prefix:'Are you on', gap:'_____', suffix:'C63 or C61?', options:['stand','frequency','heading','QNH'], answer:'stand' },
+  { prefix:'Is the radio on the correct', gap:'_____', suffix:'?', options:['frequency','stand','flight level','ETA'], answer:'frequency' },
+  { prefix:'Have you set the', gap:'_____', suffix:'?', options:['QNH','heading','stand','flight plan'], answer:'QNH' },
+  { prefix:'Do you have the', gap:'_____', suffix:'?', options:['flight plan','reception','readback','plain English'], answer:'flight plan' },
+  { prefix:'There may be very poor', gap:'_____', suffix:'on the radio.', options:['reception','readback','phraseology','frequency'], answer:'reception' },
+  { prefix:'Pilots should use standard', gap:'_____', suffix:'whenever possible.', options:['phraseology','plain English','local language','unnecessary words'], answer:'phraseology' },
+  { prefix:'A non-routine situation may require', gap:'_____', suffix:'English.', options:['plain','local','standard','extra'], answer:'plain' },
+  { prefix:'The pilot must read', gap:'_____', suffix:'the ATC instruction.', options:['back','again','after','before'], answer:'back' }
+];
+
+// ============================================================
+// GRAMMAR — QUESTIONS, SHORT ANSWERS & REPETITION
+// ============================================================
+const GRAMMAR_DATA = [
+  { type:'choice', q:'Are you on stand C63 or C61? — I\'m on stand <span class="gap">_____</span>.', options:['C61','C63','C16'], answer:'C61' },
+  { type:'choice', q:'Is the radio on the correct frequency? — Yes, it <span class="gap">_____</span>.', options:['is','isn\'t','does'], answer:'is' },
+  { type:'choice', q:'Have you set the QNH? — Yes, I <span class="gap">_____</span>.', options:['have','has','do'], answer:'have' },
+  { type:'choice', q:'Has the weather improved? — No, it <span class="gap">_____</span>.', options:['hasn\'t','haven\'t','doesn\'t'], answer:'hasn\'t' },
+  { type:'choice', q:'Do you have the flight plan? — Yes, I <span class="gap">_____</span>.', options:['do','don\'t','have'], answer:'do' },
+  { type:'choice', q:'Did the bird strike cause any damage? — No, it <span class="gap">_____</span>.', options:['didn\'t','don\'t','hasn\'t'], answer:'didn\'t' },
+  { type:'input', q:'Complete the request: repeat the flight level → Say again <span class="gap">_____</span>.', answer:'flight level', hint:'two words' },
+  { type:'input', q:'Complete the request: repeat everything → <span class="gap">_____</span>.', answer:'say again', hint:'two words' },
+  { type:'input', q:'Complete: Say again all <span class="gap">_____</span> heading.', answer:'after', hint:'one word' },
+  { type:'input', q:'Complete: Say again flight level <span class="gap">_____</span> ETA.', answer:'to', hint:'one word' }
+];
+
+// ============================================================
+// WRITING — 5 ITEMS
+// ============================================================
+const WRITING_DATA = [
+  { type:'order', prompt:'Order the words to make a standard request.', words:['Say','again','flight','level'], answer:'Say again flight level.' },
+  { type:'order', prompt:'Order the words to make a standard request.', words:['Say','again','all','after','heading'], answer:'Say again all after heading.' },
+  { type:'order', prompt:'Order the words to make a question.', words:['Are','you','on','stand','C61'], answer:'Are you on stand C61?' },
+  { type:'text', prompt:'Write a standard position report using: London Control, Express 164, Flight Level 100, Heading 345, ETA Belfast 0839.', keywords:['london','express','flight level','heading','eta'], minLen:35, hint:'Write the full radio message.' },
+  { type:'text', prompt:'Write what you say when you do not understand a message. Use: Say again / repeat / clarify.', keywords:['say again','repeat','clarify'], minLen:12, hint:'Example: Say again flight level.' }
+];
+
+// ============================================================
+// READING
+// ============================================================
+const READING_PASSAGE = `A long-haul flight is approaching its destination. The pilot calls the controller: “London Control, Express 164, Flight Level 100, Heading 345, ETA Belfast 0839.” The controller does not understand the message because the reception is poor and the pilot is using non-standard phraseology. The pilot tries to help: he uses plain English, speaks slowly, and avoids unnecessary English words. He says: “Say again all after heading.” The controller asks for repetition: “Say again flight level.” Then the controller deals with the situation by speaking slowly and confirming each item. The pilot reads back the instructions. Later, the pilot reports a non-routine situation: an unruly passenger is aggressive and has hit a crew member. The controller asks for clarification and arranges medical services on the ground. Clear communication and standard phraseology are vital for safety.`;
+
+const READING_QUESTIONS = [
+  { q:'What was the pilot\'s ETA?', options:['Belfast 0839','London 1000','Belfast 0939','Flight Level 100'], answerIndex:0 },
+  { q:'Why did the controller not understand the message?', options:['Poor reception and non-standard phraseology','The pilot spoke too slowly','The flight plan was missing','The QNH was wrong'], answerIndex:0 },
+  { q:'How did the pilot try to help?', options:['He used plain English and avoided unnecessary words','He changed frequency','He cancelled the flight plan','He asked for a new stand'], answerIndex:0 },
+  { q:'What did the controller ask for?', options:['Repetition: “Say again flight level”','A new heading','A new ETA','A new stand'], answerIndex:0 },
+  { q:'What was the non-routine situation?', options:['An unruly, aggressive passenger hit a crew member','A bird strike damaged the nose','The radio failed completely','The weather improved'], answerIndex:0 }
+];
+
+// ============================================================
+// SPEAKING
+// ============================================================
+const SPEECH_DATA = [
+  'Say again flight level.',
+  'Say again all after heading.',
+  'London Control, Express 164, Flight Level 100, Heading 345, ETA Belfast 0839.',
+  'Are you on stand C63 or C61?',
+  'Is the radio on the correct frequency?',
+  'Have you set the QNH?',
+  'We have a non-routine situation.',
+  'An unruly passenger is aggressive.'
+];
+
+// ============================================================
+// STATE
+// ============================================================
+const state = {
+  wordIdx:0, step:1, wordCorrect:0, wordWrong:0, wordStatus:[],
+  matchDone:0, matchCorrect:0,
+  lcRound:0, lcCorrect:0, lcWrong:0, lcComplete:false,
+  laIdx:0, laCorrect:0, laWrong:0,
+  fbIdx:0, fbCorrect:0, fbWrong:0,
+  grCorrect:0, grWrong:0,
+  wrCorrect:0, wrWrong:0,
+  rdIdx:0, rdCorrect:0, rdWrong:0,
+  spIdx:0, spCorrect:0, spWrong:0
+};
+
+// ============================================================
+// SPEECH
+// ============================================================
+let cachedVoice = null;
+function getVoice(){
+  if(!window.speechSynthesis) return null;
+  const voices = window.speechSynthesis.getVoices();
+  if(!voices || !voices.length) return cachedVoice;
+  const en = voices.find(v => (v.lang||'').toLowerCase().startsWith('en-gb')) ||
+             voices.find(v => (v.lang||'').toLowerCase().startsWith('en'));
+  if(en) cachedVoice = en;
+  return cachedVoice;
+}
+function speak(text, rate=0.86){
+  if(!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-GB';
+  u.rate = rate;
+  const v = getVoice();
+  if(v) u.voice = v;
+  window.speechSynthesis.speak(u);
+}
+window.speechSynthesis && window.speechSynthesis.getVoices();
+
+let recognition = null;
+let isRecognizing = false;
+const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+function normalize(s){
+  return (s||'').toLowerCase().replace(/[^a-z0-9\s']/g,'').replace(/\s+/g,' ').trim();
+}
+function similarity(a,b){
+  a = normalize(a); b = normalize(b);
+  if(a === b) return 1;
+  if(!a || !b) return 0;
+  const wa = a.split(' '), wb = b.split(' ');
+  let match = 0; const used = new Set();
+  wa.forEach(w => {
+    for(let i=0;i<wb.length;i++){
+      if(!used.has(i) && wb[i] === w){ match++; used.add(i); break; }
+    }
+  });
+  return (2*match)/(wa.length+wb.length);
+}
+
+function initRecognition(){
+  if(!SpeechRecognitionAPI) return null;
+  const r = new SpeechRecognitionAPI();
+  r.lang = 'en-GB';
+  r.continuous = false;
+  r.interimResults = false;
+  r.maxAlternatives = 5;
+  return r;
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+document.querySelectorAll('.phase-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=> switchPhase(parseInt(btn.dataset.phase)));
+});
+
+function switchPhase(p){
+  document.querySelectorAll('.phase').forEach(el=>el.classList.remove('active'));
+  document.getElementById('phase'+p).classList.add('active');
+  document.querySelectorAll('.phase-btn').forEach(b=>b.classList.toggle('active', parseInt(b.dataset.phase)===p));
+  if(p === 10) renderFinal();
+  updateProgress();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function computeScores(){
+  const sections = [
+    { label:'Vocabulary', val: state.wordStatus.filter(x=>x==='ok').length, max: CORE_WORDS.length },
+    { label:'Match', val: state.matchCorrect, max: MATCH_PAIRS.length },
+    { label:'Listen & Click', val: state.lcCorrect, max: LISTEN_CLICK_DATA.length },
+    { label:'Listen & Answer', val: state.laCorrect, max: LISTEN_ANSWER_DATA.length },
+    { label:'Fill Blank', val: state.fbCorrect, max: FILL_BLANK_DATA.length },
+    { label:'Grammar', val: state.grCorrect, max: GRAMMAR_DATA.length },
+    { label:'Writing', val: state.wrCorrect, max: WRITING_DATA.length },
+    { label:'Reading', val: state.rdCorrect, max: READING_QUESTIONS.length },
+    { label:'Speaking', val: state.spCorrect, max: SPEECH_DATA.length }
+  ];
+  const pcts = sections.map(s => s.max ? (s.val / s.max) * 100 : 0);
+  const overallPct = pcts.length ? pcts.reduce((a,b)=>a+b,0) / pcts.length : 0;
+  return { sections, overallPct };
+}
+
+function updateProgress(){
+  const { overallPct } = computeScores();
+  document.getElementById('topProgress').style.width = Math.min(100, overallPct) + '%';
+}
+
+// ============================================================
+// SECTION 1 — VOCABULARY
+// ============================================================
+function initVocab(){
+  state.wordIdx = 0; state.step = 1; state.wordCorrect = 0; state.wordWrong = 0;
+  state.wordStatus = CORE_WORDS.map(()=>null);
+  document.getElementById('wordCorrect').textContent = '0';
+  document.getElementById('wordWrong').textContent = '0';
+  renderWordDots();
+  renderStep();
+}
+
+function renderWordDots(){
+  const el = document.getElementById('wordDots');
+  el.innerHTML = '';
+  CORE_WORDS.forEach((w,i)=>{
+    const d = document.createElement('div');
+    d.className = 'word-dot';
+    d.textContent = i+1;
+    if(i === state.wordIdx) d.classList.add('active');
+    if(state.wordStatus[i] === 'ok') d.classList.add('done');
+    if(state.wordStatus[i] === 'bad') d.classList.add('failed');
+    d.addEventListener('click', ()=>{
+      state.wordIdx = i; state.step = 1;
+      renderWordDots(); renderStep();
+    });
+    el.appendChild(d);
+  });
+}
+
+function renderStep(){
+  const w = CORE_WORDS[state.wordIdx];
+  document.getElementById('tag1').classList.toggle('on', state.step === 1);
+  document.getElementById('tag2').classList.toggle('on', state.step === 2);
+  document.getElementById('tag3').classList.toggle('on', state.step === 3);
+  document.getElementById('stepImage').innerHTML = SVG_ICONS[w.svg] || '';
+
+  const hint = document.getElementById('stepHint');
+  const text = document.getElementById('stepText');
+  const spanish = document.getElementById('stepSpanish');
+
+  if(state.step === 1){
+    hint.textContent = 'STEP 1 — LEARN THE WORD';
+    text.textContent = w.word;
+    spanish.textContent = w.spanish;
+    speak(w.word);
+  } else if(state.step === 2){
+    hint.textContent = 'STEP 2 — STRUCTURE';
+    text.textContent = w.structure;
+    spanish.textContent = '';
+    speak(w.structure);
+  } else {
+    hint.textContent = 'STEP 3 — FULL SENTENCE';
+    text.textContent = w.sentence;
+    spanish.textContent = '';
+    speak(w.sentence);
+  }
+
+  document.getElementById('stepTranscript').textContent = '';
+  document.getElementById('stepFeedback').textContent = '';
+  document.getElementById('stepFeedback').className = 'sp-feedback';
+}
+
+document.getElementById('prevStepBtn').addEventListener('click', ()=>{
+  if(state.step > 1){ state.step--; renderStep(); }
+  else if(state.wordIdx > 0){ state.wordIdx--; state.step = 3; renderWordDots(); renderStep(); }
+});
+
+document.getElementById('nextStepBtn').addEventListener('click', ()=>{
+  if(state.step < 3){ state.step++; renderStep(); }
+  else if(state.wordIdx < CORE_WORDS.length - 1){ state.wordIdx++; state.step = 1; renderWordDots(); renderStep(); }
+});
+
+document.getElementById('stepSpeakBtn').addEventListener('click', ()=>{
+  const w = CORE_WORDS[state.wordIdx];
+  if(state.step === 1) speak(w.word);
+  else if(state.step === 2) speak(w.structure);
+  else speak(w.sentence);
+});
+
+document.getElementById('stepMicBtn').addEventListener('click', ()=> startStepMic());
+
+function startStepMic(){
+  const btn = document.getElementById('stepMicBtn');
+  const fb = document.getElementById('stepFeedback');
+  const tr = document.getElementById('stepTranscript');
+  const w = CORE_WORDS[state.wordIdx];
+  const target = state.step === 1 ? w.word : state.step === 2 ? w.structure : w.sentence;
+
+  if(recognition && isRecognizing){ try{ recognition.abort(); }catch(e){} isRecognizing = false; }
+  recognition = initRecognition();
+  if(!recognition){
+    fb.textContent = 'Speech recognition not available. Use Chrome or Edge.';
+    fb.className = 'sp-feedback bad';
+    return;
+  }
+  if(window.speechSynthesis) window.speechSynthesis.cancel();
+  btn.classList.add('listening');
+  tr.textContent = 'Listening... Speak now';
+  fb.textContent = ''; fb.className = 'sp-feedback';
+
+  recognition.onstart = ()=>{ isRecognizing = true; };
+  recognition.onresult = (e)=>{
+    const alts = Array.from(e.results[0]).map(r=>r.transcript);
+    let best = alts[0] || ''; let bestSim = 0;
+    alts.forEach(alt=>{ const s = similarity(alt, target); if(s > bestSim){ bestSim = s; best = alt; } });
+    tr.textContent = 'You said: "' + best + '"';
+    if(bestSim >= 0.7){
+      fb.textContent = '✓ Great! Correct.';
+      fb.className = 'sp-feedback ok';
+      state.wordCorrect++;
+      document.getElementById('wordCorrect').textContent = state.wordCorrect;
+      if(state.wordStatus[state.wordIdx] !== 'ok'){
+        state.wordStatus[state.wordIdx] = 'ok';
+        renderWordDots();
+      }
+    } else {
+      fb.textContent = 'Try again. Expected: "' + target + '"';
+      fb.className = 'sp-feedback bad';
+      state.wordWrong++;
+      document.getElementById('wordWrong').textContent = state.wordWrong;
+      state.wordStatus[state.wordIdx] = 'bad';
+      renderWordDots();
+    }
+    updateProgress();
+  };
+  recognition.onerror = (e)=>{
+    isRecognizing = false; btn.classList.remove('listening');
+    tr.textContent = 'Error: ' + e.error;
+    fb.textContent = 'Could not hear you. Check the microphone and try again.';
+    fb.className = 'sp-feedback bad';
+  };
+  recognition.onend = ()=>{ isRecognizing = false; btn.classList.remove('listening'); };
+  try{ recognition.start(); }catch(e){
+    isRecognizing = false; btn.classList.remove('listening');
+    fb.textContent = 'Could not start microphone.';
+    fb.className = 'sp-feedback bad';
+  }
+}
+
+// ============================================================
+// SECTION 2 — MATCH
+// ============================================================
+function initMatch(){
+  state.matchDone = 0; state.matchCorrect = 0;
+  renderMatch();
+}
+
+function renderMatch(){
+  const area = document.getElementById('matchArea');
+  area.innerHTML = '';
+  const words = MATCH_PAIRS.map((p,i)=>({ text:p.word, id:i })).sort(()=>Math.random()-0.5);
+  const defs = MATCH_PAIRS.map((p,i)=>({ text:p.definition, id:i })).sort(()=>Math.random()-0.5);
+
+  let selectedWord = null;
+  const matched = new Set();
+
+  const grid = document.createElement('div');
+  grid.className = 'match-grid';
+  const left = document.createElement('div');
+  const right = document.createElement('div');
+  left.style.cssText = 'display:flex;flex-direction:column;gap:10px;';
+  right.style.cssText = 'display:flex;flex-direction:column;gap:10px;';
+
+  words.forEach(w=>{
+    const el = document.createElement('div');
+    el.className = 'match-item';
+    el.textContent = w.text;
+    el.dataset.id = w.id;
+    el.addEventListener('click', ()=>{
+      if(matched.has(w.id)) return;
+      document.querySelectorAll('.match-item.selected').forEach(x=>x.classList.remove('selected'));
+      el.classList.add('selected');
+      selectedWord = w.id;
+    });
+    left.appendChild(el);
+  });
+
+  defs.forEach(d=>{
+    const el = document.createElement('div');
+    el.className = 'match-item def-item';
+    el.textContent = d.text;
+    el.dataset.id = d.id;
+    el.addEventListener('click', ()=>{
+      if(matched.has(d.id)) return;
+      if(selectedWord === null){
+        el.classList.add('wrong-match');
+        setTimeout(()=>el.classList.remove('wrong-match'), 400);
+        return;
+      }
+      if(selectedWord === d.id){
+        matched.add(d.id);
+        document.querySelectorAll('.match-item').forEach(x=>{
+          if(parseInt(x.dataset.id) === d.id) x.classList.add('matched');
+        });
+        state.matchDone++;
+        state.matchCorrect++;
+        updateMatchProgress();
+        selectedWord = null;
+        if(state.matchDone === MATCH_PAIRS.length){
+          setTimeout(()=>{
+            document.getElementById('matchProgress').style.width = '100%';
+            area.innerHTML = '<div class="lc-complete pass"><h3>✓ Matching Complete!</h3><p class="score-sub">All 10 pairs matched.</p></div>';
+            updateProgress();
+          }, 400);
+        }
+      } else {
+        el.classList.add('wrong-match');
+        setTimeout(()=>el.classList.remove('wrong-match'), 400);
+        document.querySelectorAll('.match-item.selected').forEach(x=>x.classList.remove('selected'));
+        selectedWord = null;
+      }
+    });
+    right.appendChild(el);
+  });
+
+  grid.appendChild(left);
+  grid.appendChild(right);
+  area.appendChild(grid);
+  updateMatchProgress();
+}
+
+function updateMatchProgress(){
+  const pct = (state.matchDone / MATCH_PAIRS.length) * 100;
+  document.getElementById('matchProgress').style.width = pct + '%';
+}
+
+// ============================================================
+// SECTION 3 — LISTEN & CLICK
+// ============================================================
+function initListenClick(){
+  state.lcRound = 0; state.lcCorrect = 0; state.lcWrong = 0; state.lcComplete = false;
+  renderListenClick();
+}
+
+function renderListenClick(){
+  const panel = document.getElementById('listenClickPanel');
+  if(state.lcComplete){
+    const pct = Math.round((state.lcCorrect / LISTEN_CLICK_DATA.length) * 100);
+    const pass = pct >= 80;
+    panel.innerHTML = `
+      <div class="lc-complete ${pass ? 'pass' : 'fail'}">
+        <h3>${pass ? '✓ Section Complete!' : 'Keep Practising'}</h3>
+        <div class="score-big">${state.lcCorrect} / ${LISTEN_CLICK_DATA.length}</div>
+        <p class="score-sub">${pct}% correct</p>
+        <button class="nav-btn" onclick="initListenClick()">↻ Try Again</button>
+      </div>`;
+    return;
+  }
+  const round = LISTEN_CLICK_DATA[state.lcRound];
+  const opts = [...round.options].sort(()=>Math.random()-0.5);
+  panel.innerHTML = `
+    <div class="lc-header">
+      <div class="lc-round">Round ${state.lcRound+1} of ${LISTEN_CLICK_DATA.length}</div>
+      <div class="lc-score-box">✅ <span class="good">${state.lcCorrect}</span> &nbsp; ❌ <span class="bad">${state.lcWrong}</span></div>
+    </div>
+    <button class="lc-big-speak pulsing" id="lcSpeak">🔊</button>
+    <div class="lc-instruction">Listen and click the correct term</div>
+    <div class="lc-subinstruction">Click the icon that matches what you hear</div>
+    <div class="lc-images" id="lcImages"></div>
+    <div class="lc-feedback" id="lcFeedback"></div>`;
+  document.getElementById('lcSpeak').addEventListener('click', ()=>speak(round.audio));
+  speak(round.audio);
+
+  const wrap = document.getElementById('lcImages');
+  opts.forEach(opt=>{
+    const card = document.createElement('div');
+    card.className = 'lc-img-card';
+    card.innerHTML = SVG_ICONS[opt] || '';
+    card.addEventListener('click', ()=>{
+      if(wrap.dataset.done) return;
+      wrap.dataset.done = '1';
+      const fb = document.getElementById('lcFeedback');
+      if(opt === round.correct){
+        card.classList.add('correct');
+        fb.textContent = '✓ Correct!';
+        fb.className = 'lc-feedback ok';
+        state.lcCorrect++;
+      } else {
+        card.classList.add('wrong');
+        fb.textContent = '✗ Not quite. The correct term is highlighted.';
+        fb.className = 'lc-feedback bad';
+        state.lcWrong++;
+        [...wrap.children].forEach(c=>{
+          const idx = [...wrap.children].indexOf(c);
+          if(opts[idx] === round.correct) c.classList.add('correct');
+        });
+      }
+      setTimeout(()=>{
+        state.lcRound++;
+        if(state.lcRound >= LISTEN_CLICK_DATA.length) state.lcComplete = true;
+        renderListenClick();
+        updateProgress();
+      }, 1300);
+    });
+    wrap.appendChild(card);
+  });
+}
+
+// ============================================================
+// SECTION 4 — LISTEN & ANSWER
+// ============================================================
+function buildListenAnswerShell(){
+  document.getElementById('listenAnswerPanel').innerHTML = `
+    <div class="listen-count" id="listenCount">Question 1 of 8</div>
+    <div class="context-card" id="listenContext"></div>
+    <button class="big-speak pulsing" id="bigSpeakBtn">🔊</button>
+    <div class="listen-question" id="listenQuestion"></div>
+    <div class="listen-options" id="listenOptions"></div>
+    <div class="listen-footer">
+      <div class="score-pill">✅ Correct: <span id="listenCorrect">0</span> &nbsp;|&nbsp; ❌ Wrong: <span id="listenWrong">0</span></div>
+    </div>`;
+  document.getElementById('bigSpeakBtn').addEventListener('click', ()=>{
+    const q = LISTEN_ANSWER_DATA[state.laIdx];
+    if(q) speak(q.audio);
+  });
+}
+
+function initListenAnswer(){
+  state.laIdx = 0; state.laCorrect = 0; state.laWrong = 0;
+  buildListenAnswerShell();
+  renderListenAnswer();
+}
+
+function renderListenAnswer(){
+  const panel = document.getElementById('listenAnswerPanel');
+  if(state.laIdx >= LISTEN_ANSWER_DATA.length){
+    const pct = Math.round((state.laCorrect / LISTEN_ANSWER_DATA.length) * 100);
+    const pass = pct >= 80;
+    panel.innerHTML = `
+      <div class="lc-complete ${pass ? 'pass' : 'fail'}">
+        <h3>${pass ? '✓ Section Complete!' : 'Keep Practising'}</h3>
+        <div class="score-big">${state.laCorrect} / ${LISTEN_ANSWER_DATA.length}</div>
+        <p class="score-sub">${pct}% correct</p>
+        <button class="nav-btn" onclick="initListenAnswer()">↻ Try Again</button>
+      </div>`;
+    return;
+  }
+  const q = LISTEN_ANSWER_DATA[state.laIdx];
+  document.getElementById('listenCount').textContent = `Question ${state.laIdx+1} of ${LISTEN_ANSWER_DATA.length}`;
+  document.getElementById('listenContext').innerHTML = `<strong>${q.context}</strong>`;
+  document.getElementById('listenQuestion').innerHTML = `<span class="q-tag">Question</span>${q.question}`;
+  document.getElementById('listenCorrect').textContent = state.laCorrect;
+  document.getElementById('listenWrong').textContent = state.laWrong;
+
+  const wrap = document.getElementById('listenOptions');
+  wrap.innerHTML = '';
+  wrap.dataset.done = '';
+  const opts = q.options.map((text,i)=>({ text, correct: i === q.answerIndex })).sort(()=>Math.random()-0.5);
+  opts.forEach((opt,i)=>{
+    const el = document.createElement('div');
+    el.className = 'listen-opt';
+    el.innerHTML = `<span class="lo-letter">${String.fromCharCode(65+i)}</span><span>${opt.text}</span>`;
+    el.addEventListener('click', ()=>{
+      if(wrap.dataset.done) return;
+      wrap.dataset.done = '1';
+      if(opt.correct){
+        el.classList.add('correct');
+        state.laCorrect++;
+      } else {
+        el.classList.add('wrong');
+        state.laWrong++;
+        [...wrap.children].forEach((c, idx)=>{
+          if(opts[idx].correct) c.classList.add('correct');
+        });
+      }
+      document.getElementById('listenCorrect').textContent = state.laCorrect;
+      document.getElementById('listenWrong').textContent = state.laWrong;
+      setTimeout(()=>{
+        state.laIdx++;
+        renderListenAnswer();
+        updateProgress();
+      }, 1400);
+    });
+    wrap.appendChild(el);
+  });
+  speak(q.audio);
+}
+
+// ============================================================
+// SECTION 5 — FILL THE BLANK
+// ============================================================
+function initFillBlank(){
+  state.fbIdx = 0; state.fbCorrect = 0; state.fbWrong = 0;
+  renderFillBlank();
+}
+
+function renderFillBlank(){
+  const area = document.getElementById('fbArea');
+  if(state.fbIdx >= FILL_BLANK_DATA.length){
+    const pct = Math.round((state.fbCorrect / FILL_BLANK_DATA.length) * 100);
+    const pass = pct >= 80;
+    area.innerHTML = `
+      <div class="lc-complete ${pass ? 'pass' : 'fail'}">
+        <h3>${pass ? '✓ Section Complete!' : 'Keep Practising'}</h3>
+        <div class="score-big">${state.fbCorrect} / ${FILL_BLANK_DATA.length}</div>
+        <p class="score-sub">${pct}% correct</p>
+        <button class="nav-btn" onclick="initFillBlank()">↻ Try Again</button>
+      </div>`;
+    return;
+  }
+  const item = FILL_BLANK_DATA[state.fbIdx];
+  document.getElementById('fbProgress').style.width = ((state.fbIdx / FILL_BLANK_DATA.length) * 100) + '%';
+  area.innerHTML = `
+    <div class="fb-card">
+      <div class="fb-top">
+        <span class="fb-num">Item ${state.fbIdx+1} of ${FILL_BLANK_DATA.length}</span>
+        <span class="fb-score">✅ ${state.fbCorrect} &nbsp; ❌ ${state.fbWrong}</span>
+      </div>
+      <div class="fb-sentence">${item.prefix} <span class="gap">${item.gap}</span> ${item.suffix}</div>
+      <div class="fb-choices" id="fbChoices"></div>
+      <div class="fb-feedback" id="fbFeedback"></div>
+    </div>`;
+  const wrap = document.getElementById('fbChoices');
+  const choices = [...item.options].sort(()=>Math.random()-0.5);
+  choices.forEach(opt=>{
+    const el = document.createElement('div');
+    el.className = 'fb-choice';
+    el.textContent = opt;
+    el.addEventListener('click', ()=>{
+      if(wrap.dataset.done) return;
+      wrap.dataset.done = '1';
+      const fb = document.getElementById('fbFeedback');
+      if(opt === item.answer){
+        el.classList.add('correct');
+        fb.textContent = '✓ Correct!';
+        fb.className = 'fb-feedback ok';
+        state.fbCorrect++;
+      } else {
+        el.classList.add('wrong');
+        fb.textContent = '✗ Correct word: "' + item.answer + '"';
+        fb.className = 'fb-feedback bad';
+        state.fbWrong++;
+        [...wrap.children].forEach(c=>{ if(c.textContent === item.answer) c.classList.add('correct'); });
+      }
+      setTimeout(()=>{
+        state.fbIdx++;
+        renderFillBlank();
+        updateProgress();
+      }, 1300);
+    });
+    wrap.appendChild(el);
+  });
+}
+
+// ============================================================
+// SECTION 6 — GRAMMAR
+// ============================================================
+function initGrammar(){
+  state.grCorrect = 0; state.grWrong = 0;
+  renderGrammar();
+}
+
+function renderGrammar(){
+  const area = document.getElementById('grammarArea');
+  area.innerHTML = '';
+  GRAMMAR_DATA.forEach((item, idx)=>{
+    const card = document.createElement('div');
+    card.className = 'gr-card';
+    card.innerHTML = `<div class="gr-q">${idx+1}. ${item.q}</div><div class="gr-body"></div>`;
+    const body = card.querySelector('.gr-body');
+    const fb = document.createElement('div');
+    fb.className = 'gr-feedback';
+
+    if(item.type === 'choice'){
+      const opts = document.createElement('div');
+      opts.className = 'gr-opts';
+      item.options.forEach(opt=>{
+        const el = document.createElement('div');
+        el.className = 'gr-opt';
+        el.textContent = opt;
+        el.addEventListener('click', ()=>{
+          if(opts.dataset.done) return;
+          opts.dataset.done = '1';
+          if(opt === item.answer){
+            el.classList.add('correct');
+            fb.textContent = '✓ Correct!';
+            fb.className = 'gr-feedback ok';
+            state.grCorrect++;
+          } else {
+            el.classList.add('wrong');
+            fb.textContent = '✗ Answer: ' + item.answer;
+            fb.className = 'gr-feedback bad';
+            state.grWrong++;
+            [...opts.children].forEach(c=>{ if(c.textContent === item.answer) c.classList.add('correct'); });
+          }
+          updateProgress();
+        });
+        opts.appendChild(el);
+      });
+      body.appendChild(opts);
+      body.appendChild(fb);
+    } else {
+      const input = document.createElement('input');
+      input.className = 'gr-input';
+      input.placeholder = item.hint || 'Type your answer...';
+      const check = document.createElement('button');
+      check.className = 'gr-check';
+      check.textContent = 'Check';
+      check.addEventListener('click', ()=>{
+        if(input.dataset.done) return;
+        input.dataset.done = '1';
+        if(similarity(input.value, item.answer) >= 0.7){
+          fb.textContent = '✓ Correct!';
+          fb.className = 'gr-feedback ok';
+          state.grCorrect++;
+        } else {
+          fb.textContent = '✗ Answer: ' + item.answer;
+          fb.className = 'gr-feedback bad';
+          state.grWrong++;
+        }
+        updateProgress();
+      });
+      input.addEventListener('keydown', e=>{ if(e.key === 'Enter') check.click(); });
+      body.appendChild(input);
+      body.appendChild(check);
+      body.appendChild(fb);
+    }
+    area.appendChild(card);
+  });
+}
+
+// ============================================================
+// SECTION 7 — WRITING
+// ============================================================
+function initWriting(){
+  state.wrCorrect = 0; state.wrWrong = 0;
+  renderWriting();
+}
+
+function renderWriting(){
+  const area = document.getElementById('writeArea');
+  area.innerHTML = '';
+  WRITING_DATA.forEach((item, idx)=>{
+    const card = document.createElement('div');
+    card.className = 'write-card';
+    card.innerHTML = `<div class="write-prompt"><span class="w-num">${idx+1}</span>${item.prompt}</div>`;
+    const fb = document.createElement('div');
+    fb.className = 'write-feedback';
+
+    if(item.type === 'order'){
+      const bank = document.createElement('div');
+      bank.className = 'word-bank';
+      const answerLine = document.createElement('div');
+      answerLine.className = 'answer-line';
+      const check = document.createElement('button');
+      check.className = 'write-check';
+      check.textContent = 'Check';
+      let selected = [];
+      const shuffled = [...item.words].sort(()=>Math.random()-0.5);
+
+      function refresh(){
+        bank.innerHTML = '';
+        shuffled.forEach(w=>{
+          const chip = document.createElement('div');
+          chip.className = 'word-chip';
+          chip.textContent = w;
+          const count = selected.filter(s=>s===w).length;
+          const total = shuffled.filter(s=>s===w).length;
+          if(count >= total) chip.classList.add('used');
+          chip.addEventListener('click', ()=>{
+            if(chip.classList.contains('used')) return;
+            selected.push(w);
+            refresh();
+          });
+          bank.appendChild(chip);
+        });
+        answerLine.innerHTML = '';
+        if(selected.length === 0){
+          answerLine.innerHTML = '<span style="color:var(--muted);font-size:12px;font-weight:600;">Click words in order...</span>';
+        } else {
+          selected.forEach((w,i)=>{
+            const chip = document.createElement('div');
+            chip.className = 'ans-chip';
+            chip.textContent = w;
+            chip.addEventListener('click', ()=>{ selected.splice(i,1); refresh(); });
+            answerLine.appendChild(chip);
+          });
+        }
+        check.disabled = selected.length !== shuffled.length;
+      }
+      refresh();
+      check.addEventListener('click', ()=>{
+        if(check.dataset.done) return;
+        check.dataset.done = '1';
+        if(similarity(selected.join(' '), item.answer) >= 0.8){
+          fb.textContent = '✓ Correct!';
+          fb.className = 'write-feedback ok';
+          state.wrCorrect++;
+        } else {
+          fb.textContent = '✗ Correct answer: "' + item.answer + '"';
+          fb.className = 'write-feedback bad';
+          state.wrWrong++;
+        }
+        updateProgress();
+      });
+      card.appendChild(bank);
+      card.appendChild(answerLine);
+      card.appendChild(check);
+      card.appendChild(fb);
+    } else {
+      const ta = document.createElement('textarea');
+      ta.className = 'write-textarea';
+      ta.placeholder = item.hint || 'Write here...';
+      const check = document.createElement('button');
+      check.className = 'write-check';
+      check.textContent = 'Check';
+      check.addEventListener('click', ()=>{
+        if(check.dataset.done) return;
+        const val = normalize(ta.value);
+        if(val.length < item.minLen){
+          fb.textContent = '✗ Too short. Write a full sentence.';
+          fb.className = 'write-feedback bad';
+          return;
+        }
+        check.dataset.done = '1';
+        const hits = item.keywords.filter(k=>val.includes(k.toLowerCase()));
+        if(hits.length >= 2){
+          fb.textContent = '✓ Good! Well written.';
+          fb.className = 'write-feedback ok';
+          state.wrCorrect++;
+        } else {
+          fb.textContent = '✗ Try to use: ' + item.keywords.join(', ');
+          fb.className = 'write-feedback bad';
+          state.wrWrong++;
+        }
+        updateProgress();
+      });
+      card.appendChild(ta);
+      card.appendChild(check);
+      card.appendChild(fb);
+    }
+    area.appendChild(card);
+  });
+}
+
+// ============================================================
+// SECTION 8 — READING
+// ============================================================
+function initReading(){
+  state.rdIdx = 0; state.rdCorrect = 0; state.rdWrong = 0;
+  renderReading();
+}
+
+function renderReading(){
+  const panel = document.getElementById('readPanel');
+  if(state.rdIdx >= READING_QUESTIONS.length){
+    const pct = Math.round((state.rdCorrect / READING_QUESTIONS.length) * 100);
+    const pass = pct >= 80;
+    panel.innerHTML = `
+      <div class="lc-complete ${pass ? 'pass' : 'fail'}">
+        <h3>${pass ? '✓ Reading Complete!' : 'Keep Practising'}</h3>
+        <div class="score-big">${state.rdCorrect} / ${READING_QUESTIONS.length}</div>
+        <p class="score-sub">${pct}% correct</p>
+        <button class="nav-btn" onclick="initReading()">↻ Try Again</button>
+      </div>`;
+    return;
+  }
+  const q = READING_QUESTIONS[state.rdIdx];
+  const opts = q.options.map((text,i)=>({ text, correct: i === q.answerIndex })).sort(()=>Math.random()-0.5);
+  panel.innerHTML = `
+    <div class="read-score-bar">
+      <span>READING · Question ${state.rdIdx+1} / ${READING_QUESTIONS.length}</span>
+      <span><span class="good">✅ ${state.rdCorrect}</span> &nbsp; <span class="bad">❌ ${state.rdWrong}</span></span>
+    </div>
+    <div class="read-passage">${READING_PASSAGE}</div>
+    <div class="read-q">
+      <div class="read-q-text">${state.rdIdx+1}. ${q.q}</div>
+      <div class="read-opts" id="readOpts"></div>
+    </div>
+    <div id="readFeedback" style="font-weight:800;font-size:14px;min-height:22px;text-align:center;"></div>`;
+  const wrap = document.getElementById('readOpts');
+  opts.forEach(opt=>{
+    const el = document.createElement('div');
+    el.className = 'read-opt';
+    el.textContent = opt.text;
+    el.addEventListener('click', ()=>{
+      if(wrap.dataset.done) return;
+      wrap.dataset.done = '1';
+      const fb = document.getElementById('readFeedback');
+      if(opt.correct){
+        el.classList.add('correct');
+        fb.textContent = '✓ Correct!';
+        fb.style.color = 'var(--green-ok)';
+        state.rdCorrect++;
+      } else {
+        el.classList.add('wrong');
+        fb.textContent = '✗ Incorrect. Correct answer: ' + q.options[q.answerIndex];
+        fb.style.color = 'var(--red-bad)';
+        state.rdWrong++;
+        [...wrap.children].forEach((c,idx)=>{ if(opts[idx].correct) c.classList.add('correct'); });
+      }
+      [...wrap.children].forEach(c=>c.classList.add('disabled'));
+      setTimeout(()=>{
+        state.rdIdx++;
+        renderReading();
+        updateProgress();
+      }, 1600);
+    });
+    wrap.appendChild(el);
+  });
+}
+
+// ============================================================
+// SECTION 9 — SPEAKING
+// ============================================================
+function initSpeak(){
+  state.spIdx = 0; state.spCorrect = 0; state.spWrong = 0;
+  renderSpeak();
+}
+
+function renderSpeak(){
+  const area = document.getElementById('spArea');
+  if(state.spIdx >= SPEECH_DATA.length){
+    const pct = Math.round((state.spCorrect / SPEECH_DATA.length) * 100);
+    const pass = pct >= 80;
+    area.innerHTML = `
+      <div class="sp-card">
+        <div style="font-size:64px;">${pass ? '🥇' : '🔄'}</div>
+        <h3 style="color:${pass ? 'var(--green-ok)' : 'var(--red-bad)'};margin-top:0;">${pass ? '✓ Speaking Complete!' : 'Keep Practising'}</h3>
+        <p style="color:var(--muted);">✅ ${state.spCorrect} / ${SPEECH_DATA.length} · ${pct}%</p>
+        <button class="nav-btn" onclick="initSpeak()">↻ Try Again</button>
+      </div>`;
+    return;
+  }
+  const target = SPEECH_DATA[state.spIdx];
+  area.innerHTML = `
+    <div class="sp-card">
+      <div class="sp-top">
+        <div class="sp-num">PHRASE ${state.spIdx+1} / ${SPEECH_DATA.length}</div>
+        <div class="sp-score">✅ ${state.spCorrect} | ❌ ${state.spWrong}</div>
+      </div>
+      <button class="speak-btn big" id="spListenBtn">🔊</button>
+      <div class="sp-target">${target}</div>
+      <div class="sp-hint">Press the microphone and say the full radiotelephony phrase clearly.</div>
+      <div class="sp-controls">
+        <button class="mic-btn" id="micBtn">🎙️</button>
+      </div>
+      <div class="sp-transcript" id="spTranscript">&nbsp;</div>
+      <div class="sp-feedback" id="spFeedback">&nbsp;</div>
+      <button class="sp-next" id="spNextBtn">Next →</button>
+      <div id="spUnsupported"></div>
+    </div>`;
+  document.getElementById('spListenBtn').addEventListener('click', ()=>speak(target));
+  if(!SpeechRecognitionAPI){
+    document.getElementById('spUnsupported').innerHTML = `<div class="sp-unsupported">🎙️ Speech recognition not supported. Try Google Chrome.</div>`;
+    document.getElementById('micBtn').disabled = true;
+    document.getElementById('spNextBtn').classList.add('show');
+    document.getElementById('spNextBtn').onclick = ()=>{ state.spIdx++; renderSpeak(); };
+    return;
+  }
+  document.getElementById('micBtn').addEventListener('click', ()=>startSpeakMic(target));
+}
+
+function startSpeakMic(target){
+  const btn = document.getElementById('micBtn');
+  const tr = document.getElementById('spTranscript');
+  const fb = document.getElementById('spFeedback');
+  const next = document.getElementById('spNextBtn');
+  if(recognition && isRecognizing){ try{ recognition.abort(); }catch(e){} isRecognizing = false; }
+  recognition = initRecognition();
+  if(!recognition){
+    fb.textContent = 'Speech recognition not available.';
+    fb.className = 'sp-feedback bad';
+    return;
+  }
+  if(window.speechSynthesis) window.speechSynthesis.cancel();
+  btn.classList.add('listening');
+  tr.textContent = 'Listening... Speak now';
+  fb.textContent = ''; fb.className = 'sp-feedback';
+  next.classList.remove('show');
+  let handled = false;
+
+  recognition.onstart = ()=>{ isRecognizing = true; };
+  recognition.onresult = (e)=>{
+    if(handled) return;
+    handled = true;
+    const alts = Array.from(e.results[0]).map(r=>r.transcript);
+    let best = alts[0] || ''; let bestSim = 0;
+    alts.forEach(alt=>{ const s = similarity(alt, target); if(s > bestSim){ bestSim = s; best = alt; } });
+    tr.textContent = 'You said: "' + best + '"';
+    if(bestSim >= 0.7){
+      fb.textContent = '✓ Great! Clear pronunciation.';
+      fb.className = 'sp-feedback ok';
+      state.spCorrect++;
+    } else {
+      fb.textContent = '❌ Try again. Listen and repeat carefully.';
+      fb.className = 'sp-feedback bad';
+      state.spWrong++;
+    }
+    next.classList.add('show');
+    next.onclick = ()=>{ state.spIdx++; renderSpeak(); updateProgress(); };
+    updateProgress();
+  };
+  recognition.onerror = (e)=>{
+    isRecognizing = false; btn.classList.remove('listening');
+    tr.textContent = 'Error: ' + e.error;
+    fb.textContent = 'Could not hear you. Check the microphone.';
+    fb.className = 'sp-feedback bad';
+  };
+  recognition.onend = ()=>{ isRecognizing = false; btn.classList.remove('listening'); };
+  try{ recognition.start(); }catch(e){
+    isRecognizing = false; btn.classList.remove('listening');
+    fb.textContent = 'Could not start microphone.';
+    fb.className = 'sp-feedback bad';
+  }
+}
+
+// ============================================================
+// SECTION 10 — FINAL
+// ============================================================
+function renderFinal(){
+  const { sections, overallPct } = computeScores();
+  const pct = Math.round(overallPct);
+  const pass = pct >= 80;
+  const message = pass
+    ? '🏆 ¡Muy bien! Dominaste la Unidad 1 de comunicaciones aéreas: fraseología, repetición, preguntas y situaciones no rutinarias.'
+    : '🔴 Necesitas mínimo 80% para aprobar. Repasa Vocabulary, Listen & Answer, Grammar y Reading.';
+
+  document.getElementById('finalArea').innerHTML = `
+    <div class="final-card">
+      <h3>ICAO Level 3 · Unit 1 — Final Note</h3>
+      <div class="final-score-big" style="color:${pass ? 'var(--green-ok)' : 'var(--red-bad)'};">${pct}%</div>
+      <div class="final-score-sub">Average across 9 sections · Minimum 80% to pass</div>
+      <div class="final-message ${pass ? 'pass' : 'fail'}">${message}</div>
+      <div class="final-breakdown">
+        ${sections.map(s=>{
+          const p = s.max ? Math.round((s.val / s.max) * 100) : 0;
+          return `<div class="fb-row">
+            <div class="fb-label">${s.label}</div>
+            <div class="fb-bar-outer"><div class="fb-bar-inner" style="width:${p}%;"></div></div>
+            <div class="fb-val">${s.val}/${s.max}</div>
+          </div>`;
+        }).join('')}
+      </div>
+      <button class="restart-btn" onclick="initAll(); switchPhase(1);">✈️ Repetir Unit 1</button>
+    </div>`;
+}
+
+// ============================================================
+// INIT ALL
+// ============================================================
+function initAll(){
+  initVocab();
+  initMatch();
+  initListenClick();
+  initListenAnswer();
+  initFillBlank();
+  initGrammar();
+  initWriting();
+  initReading();
+  initSpeak();
+  updateProgress();
+}
+
+initAll();
+switchPhase(1);
+
+setTimeout(()=>{ if(window.speechSynthesis) window.speechSynthesis.getVoices(); }, 500);
+</script>
+</body>
+</html>
